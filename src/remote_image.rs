@@ -262,3 +262,53 @@ mod tests {
         assert!(fetch("not a link").await.is_err());
     }
 }
+
+// Regression tests mined from fix commits (P9-454, reports/bug-tests-P9-454.md).
+#[cfg(test)]
+mod regression_p9_454 {
+    use super::is_public_v6;
+    use std::net::Ipv6Addr;
+
+    /// Deterministic xorshift64, so a failure names a reproducible address.
+    fn addresses(seed: u64, count: usize) -> impl Iterator<Item = [u16; 8]> {
+        let mut state = seed;
+        (0..count).map(move |_| {
+            let mut segments = [0u16; 8];
+            for segment in &mut segments {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                *segment = state as u16;
+            }
+            segments
+        })
+    }
+
+    /// 2e3c24a (fork copy 28d2cf1): no address anywhere in site-local fec0::/10 or
+    /// local-use NAT64 64:ff9b:1::/48 counts as public, so a remote image URL
+    /// cannot reach the local network through them. Public unicast stays public.
+    #[test]
+    fn every_site_local_and_local_use_nat64_address_is_not_public() {
+        for mut segments in addresses(0x9454_2e3c, 4096) {
+            segments[0] = 0xfec0 | (segments[0] & 0x003f);
+            let ip = Ipv6Addr::from(segments);
+            assert!(
+                !is_public_v6(ip),
+                "site-local {ip} (fec0::/10) was judged public"
+            );
+        }
+        for mut segments in addresses(0x9454_64ff, 4096) {
+            segments[..3].copy_from_slice(&[0x64, 0xff9b, 0x0001]);
+            let ip = Ipv6Addr::from(segments);
+            assert!(
+                !is_public_v6(ip),
+                "local-use NAT64 {ip} (64:ff9b:1::/48) was judged public"
+            );
+        }
+        for mut segments in addresses(0x9454_2606, 1024) {
+            segments[..2].copy_from_slice(&[0x2606, 0x4700]);
+            let ip = Ipv6Addr::from(segments);
+            assert!(is_public_v6(ip), "global unicast {ip} must stay public");
+        }
+    }
+}
