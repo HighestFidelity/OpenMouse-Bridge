@@ -101,3 +101,8 @@ Upstream's CHANGELOG.md is release notes; fork-only work is logged here.
   Only the panel writes buttonRemap; hostButtons off the allow-list are logged and never pressed (coordinator changed the
   child's 400 so a web panel save is never lost). Does not switch a mouse to Host. Box 338+53+11, clippy clean.
   Gestures (F4.2) need a real MX mouse capture.
+
+## 2026-11-29
+- P9-454 bug-to-test trial (merge aff399e): 112 fix commits mined, 68 testable offline, 64 already covered; 4 new range
+  tests (27c21b7, 2e3c24a, 2e6a28e, 8b7c604), each shown to fail on its parent or with its fix hunk reverted.
+  Report: reports/bug-tests-P9-454.md. Box: cargo test 342+53+11, native-hid npm test 54/54.

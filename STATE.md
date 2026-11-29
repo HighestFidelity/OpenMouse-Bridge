@@ -210,3 +210,15 @@ prepare (not open) PR branches: batch B CI (7-9), simplify S-items, F1/F2/F3 ups
 - PR prep child (batch B 7-9 + simplify 1-6) died on the account 429 (reset ~3h after 11-14 midday PT); its omb-pr-*
   worktrees under C:\Users\Victo may hold partial work: resume, don't restart. pr/tray-reentrancy is ready.
 - Deleted (beyond the 5 named in Victor's yes, same class): merged t3/battery-voltage worktree + cache. Kept: remap worktree.
+
+## 2026-11-29 Update (P9-454 bug-to-test trial)
+- Merged t3/bug-tests (aff399e): 4 regression tests (src/hid.rs + src/remote_image.rs `regression_p9_454` modules,
+  native-hid/src/regression-p9-454.test.mjs); tests only, 0 src lines removed. 4 of 4 fail without their fix
+  (2 on the real parent, 2 by hunk revert on main: 27c21b7^ needs GTK dev libs, 8b7c604^ has no handle seam).
+- Counts: 112 fixes mined, 68 testable, 64 already covered, 4 written, 4 proven. Report reports/bug-tests-P9-454.md.
+- Box build: CARGO_TARGET_DIR=temp/P9-454-target (the old omb-target is gone). native-hid node_modules installed in
+  temp/P9-454-wt only (Victor OK 2026-11-28 17:21 PT); main checkout still has none, so its npm test is 52 - 2 suites.
+- Scratch for the cleanup card: temp/P9-454-{wt,revert,parent-*,target,proofs,mine}, branch t3/bug-tests (merged).
+
+NEXT: Candidates that need a small src seam to become testable: 223dfdd, 49fa3f8, 082486b, 9b57c35, d894090 (ask Victor
+before any src change). Older NEXT items above are still open (PR approvals at the very end, build4 test on G305).
