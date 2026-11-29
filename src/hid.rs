@@ -3317,3 +3317,106 @@ mod tests {
         assert!(!blocked.contains(mouse));
     }
 }
+
+// Regression tests mined from fix commits (P9-454, reports/bug-tests-P9-454.md).
+#[cfg(test)]
+mod regression_p9_454 {
+    use super::grouped_device_key;
+
+    fn windows_path(hardware: &str, col: u8, parent: &str, index: u8) -> Vec<u8> {
+        format!(
+            r"\\?\HID#{hardware}&Col{col:02}#{parent}&{index:04}#{{4d1e55b2-f16f-11cf-88cb-001111000030}}"
+        )
+        .into_bytes()
+    }
+
+    /// 27c21b7: the collections of one Windows HID interface (same hardware id and
+    /// parent instance, any `&ColNN`) with no serial are one device, so they are
+    /// not listed twice; different interfaces or parents stay apart.
+    #[test]
+    fn windows_collections_of_one_interface_without_a_serial_share_one_key() {
+        let interfaces = [
+            ("VID_046D&PID_C539&MI_01", "8&2d4d2a3a&0"),
+            ("VID_1532&PID_00B0&MI_02", "7&1f00aa&1"),
+            ("vid_3367&pid_1971&mi_00", "9&abc&0"),
+        ];
+        for (hardware, parent) in interfaces {
+            for serial in [None, Some("")] {
+                let first = grouped_device_key(
+                    0x046d,
+                    0xc539,
+                    &windows_path(hardware, 1, parent, 0),
+                    serial,
+                );
+                for col in 1..=6u8 {
+                    for path in [
+                        windows_path(hardware, col, parent, col - 1),
+                        windows_path(
+                            &hardware.to_ascii_lowercase(),
+                            col,
+                            &parent.to_ascii_uppercase(),
+                            col + 3,
+                        ),
+                    ] {
+                        assert_eq!(
+                            grouped_device_key(0x046d, 0xc539, &path, serial),
+                            first,
+                            "collections of one Windows interface must share a key: {} vs col01 ({hardware}, serial {serial:?})",
+                            String::from_utf8_lossy(&path),
+                        );
+                    }
+                }
+                let other_parent = grouped_device_key(
+                    0x046d,
+                    0xc539,
+                    &windows_path(hardware, 2, "8&ffffff&0", 1),
+                    serial,
+                );
+                assert_ne!(
+                    other_parent, first,
+                    "a different parent instance is another interface"
+                );
+                let other_mi = grouped_device_key(
+                    0x046d,
+                    0xc539,
+                    &windows_path("VID_046D&PID_C539&MI_05", 1, parent, 0),
+                    serial,
+                );
+                assert_ne!(
+                    other_mi, first,
+                    "a different interface number is another interface"
+                );
+                assert_ne!(
+                    grouped_device_key(
+                        0x046d,
+                        0xc540,
+                        &windows_path(hardware, 1, parent, 0),
+                        serial
+                    ),
+                    first,
+                    "another product never shares the key"
+                );
+            }
+        }
+        // Paths that are not Windows collections still stay apart by path.
+        assert_ne!(
+            grouped_device_key(0x046d, 0xc539, b"/dev/hidraw3", None),
+            grouped_device_key(0x046d, 0xc539, b"/dev/hidraw4", None)
+        );
+        assert_ne!(
+            grouped_device_key(
+                0x046d,
+                0xc539,
+                br"\\?\HID#VID_046D&PID_C539&MI_01#8&2d4d2a3a&0&0000#{x}",
+                None
+            ),
+            grouped_device_key(
+                0x046d,
+                0xc539,
+                br"\\?\HID#VID_046D&PID_C539&MI_01#8&2d4d2a3a&0&0001#{x}",
+                None
+            ),
+            "without &ColNN the path is not a collection and keeps its own key"
+        );
+    }
+}
