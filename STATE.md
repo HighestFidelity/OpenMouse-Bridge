@@ -222,3 +222,18 @@ prepare (not open) PR branches: batch B CI (7-9), simplify S-items, F1/F2/F3 ups
 
 NEXT: Candidates that need a small src seam to become testable: 223dfdd, 49fa3f8, 082486b, 9b57c35, d894090 (ask Victor
 before any src change). Older NEXT items above are still open (PR approvals at the very end, build4 test on G305).
+
+## 2026-12-01 Update (P9-462 project agents)
+- Merged 0f40e8a: agents bridge-checker, regression-prover, upstream-pr-prep + skill omb-checks (routing in CLAUDE.md).
+  Start tokens (haiku probe, non-git dir): 10085 / 10808 / 10884. Each did one real task correctly; verifier 6/6.
+- Dropped idea hid-tester: install-linux.sh dry checks recurred 0 times in 83 transcripts (native-hid tests folded into
+  omb-checks). install-linux.sh (637 lines) not touched, so no split.
+- .git/info/exclude (local) now `.claude/*` + `!.claude/agents/` + `!.claude/skills/` (backup temp/P9-462-mine/backup).
+- Found: pr/tray-reentrancy (8459565) conflicts with upstream/main d175004 (upstream #130 rewrote tray.rs); needs a
+  rebase before Victor's approval round. Upstream has no equivalent fix [Inference: bug still there].
+- checks.sh caveat: it prepends $HOME/.cargo/bin, so a no-cargo test needs a fake HOME.
+- Scratch for the cleanup card: temp/P9-462-{mine,probe,proofs,verify,revert-8b7c604 (detached 58e53cf),
+  revert-target?}, temp/omb-target (3.4G, partial build from the verifier), worktree .claude/worktrees/agent-af377f4a...
+  and branch t3/p9-462-agents (merged).
+
+NEXT: rebase pr/tray-reentrancy onto upstream/main (upstream-pr-prep agent). Older NEXT items above still open.

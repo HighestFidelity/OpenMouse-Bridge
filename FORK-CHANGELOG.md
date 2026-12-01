@@ -106,3 +106,8 @@ Upstream's CHANGELOG.md is release notes; fork-only work is logged here.
 - P9-454 bug-to-test trial (merge aff399e): 112 fix commits mined, 68 testable offline, 64 already covered; 4 new range
   tests (27c21b7, 2e3c24a, 2e6a28e, 8b7c604), each shown to fail on its parent or with its fix hunk reverted.
   Report: reports/bug-tests-P9-454.md. Box: cargo test 342+53+11, native-hid npm test 54/54.
+
+## 2026-12-01
+- P9-462 project agent team (merge 0f40e8a): .claude/agents bridge-checker (haiku), regression-prover and
+  upstream-pr-prep (opus medium); .claude/skills/omb-checks with checks.sh, the lost temp/omb-checks.sh rebuilt
+  with real per-step rc, a native-hid step and a PASS/FAIL/INCOMPLETE result. Routing: CLAUDE.md "Team".
