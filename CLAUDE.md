@@ -20,3 +20,9 @@ talks to gaming mice over HID, plus a Node helper in native-hid/. Started
 - STATE.md: current state, ends with NEXT:
 - FORK-CHANGELOG.md: what this fork changed and when
 - reports/security-audit.md: findings (severity, file:line, fixed / not fixed and why)
+
+## Team (P9-462)
+- skill omb-checks (.claude/skills/omb-checks/checks.sh): offline fmt/test/clippy/node checks; before every merge to main.
+- agent bridge-checker (haiku): runs omb-checks on a worktree; re-check any child's green claim before merge.
+- agent regression-prover (opus medium): fix commit -> test red without fix, green with it; bug-to-test backlog.
+- agent upstream-pr-prep (opus medium): stage a clean upstream PR branch + body, never open it; batch B.
